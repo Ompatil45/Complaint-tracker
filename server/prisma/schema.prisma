@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  RESIDENT
+  CARETAKER
+}
+
+enum Category {
+  PLUMBING
+  ELECTRICAL
+  CLEANING
+  FURNITURE
+  OTHER
+}
+
+enum ComplaintStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model User {
+  id            String          @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  email         String          @unique
+  passwordHash  String
+  roomNumber    String?
+  role          Role            @default(RESIDENT)
+  createdAt     DateTime        @default(now())
+  complaints    Complaint[]
+  statusChanges StatusHistory[]
+  sessions      Session[]
+}
+
+model Complaint {
+  id                 String          @id @default(auto()) @map("_id") @db.ObjectId
+  residentId         String          @db.ObjectId
+  resident           User            @relation(fields: [residentId], references: [id])
+  roomNumberSnapshot String
+  title              String
+  description        String
+  category           Category
+  location           String
+  status             ComplaintStatus @default(OPEN)
+  priority           Priority        @default(MEDIUM)
+  version            Int             @default(0)
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  resolvedAt         DateTime?
+  history            StatusHistory[]
+
+  @@index([residentId, createdAt])
+  @@index([status, createdAt])
+  @@index([category, status, createdAt])
+}
+
+model StatusHistory {
+  id          String           @id @default(auto()) @map("_id") @db.ObjectId
+  complaintId String           @db.ObjectId
+  complaint   Complaint        @relation(fields: [complaintId], references: [id])
+  actorId     String           @db.ObjectId
+  actor       User             @relation(fields: [actorId], references: [id])
+  fromStatus  ComplaintStatus?
+  toStatus    ComplaintStatus
+  note        String?
+  createdAt   DateTime         @default(now())
+
+  @@index([complaintId, createdAt])
+}
+
+model Session {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  tokenHash String   @unique
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}

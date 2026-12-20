@@ -1,0 +1,23 @@
+{
+  "name": "frigga_demo",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "eslint": "^10.17.0",
+    "typescript-eslint": "^8.76.0"
+  }
+}
