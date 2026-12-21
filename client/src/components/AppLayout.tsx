@@ -11,9 +11,9 @@ export function AppLayout() {
   return <>
     <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 z-50 btn-secondary">Skip to main content</a>
     <header className="border-b border-line bg-surface">
-      <div className="shell flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
+      <div className="shell flex flex-wrap items-center justify-between gap-x-3 gap-y-3 py-4 sm:gap-x-6">
         <NavLink to="/dashboard" className="brand !text-2xl">Hostel Buddy<span aria-hidden="true" className="ml-1 text-muted">.</span></NavLink>
-        <nav aria-label="Main navigation" className="order-3 flex w-full flex-wrap gap-2 md:order-0 md:w-auto">
+        <nav aria-label="Main navigation" className="order-3 flex w-full flex-wrap gap-2 lg:order-0 lg:w-auto">
           <NavLink to="/dashboard" end>{resident ? 'Community complaints' : 'Dashboard'}</NavLink>
           {resident ? <><NavLink to="/my-complaints">My complaints</NavLink><NavLink to="/complaints/new">New complaint</NavLink></> : <NavLink to="/caretaker/complaints">Complaints</NavLink>}
           <NavLink to="/">Home</NavLink>
