@@ -1,4 +1,6 @@
 import { prisma } from '../../lib/prisma.js';
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { env } from '../../config/env.js';
 import { ApiError } from '../../lib/errors.js';
 import { currentTime } from '../../lib/clock.js';
 import { hashPassword, verifyPassword } from '../../lib/password.js';
@@ -6,9 +8,15 @@ import { createSessionToken, hashSessionToken, sessionDuration, userSelect } fro
 import type { LoginInput, RegisterInput } from './schemas.js';
 
 export async function register(input: RegisterInput) {
-  const { password, ...fields } = input;
+  const { password, inviteCode, role = 'RESIDENT', roomNumber, ...fields } = input;
+  if (role === 'CARETAKER') {
+    const hash = (value: string) => createHash('sha256').update(value).digest();
+    if (!env.CARETAKER_INVITE_CODE || !inviteCode || !timingSafeEqual(hash(inviteCode), hash(env.CARETAKER_INVITE_CODE))) {
+      throw new ApiError(403, 'INVALID_INVITATION', 'The caretaker invitation code is invalid.');
+    }
+  }
   return prisma.user.create({
-    data: { ...fields, role: 'RESIDENT', passwordHash: await hashPassword(password) },
+    data: { ...fields, role, roomNumber: role === 'RESIDENT' ? roomNumber : null, passwordHash: await hashPassword(password) },
     select: userSelect,
   });
 }
@@ -19,8 +27,8 @@ export async function login(input: LoginInput) {
     select: { ...userSelect, passwordHash: true },
   });
 
-  if (!user || !await verifyPassword(user.passwordHash, input.password)) {
-    throw new ApiError(401, 'INVALID_CREDENTIALS', 'Invalid email or password.');
+  if (!user || !await verifyPassword(user.passwordHash, input.password) || (input.role && user.role !== input.role)) {
+    throw new ApiError(401, 'INVALID_CREDENTIALS', 'Invalid email, password or account role.');
   }
 
   const { passwordHash: _passwordHash, ...safeUser } = user;

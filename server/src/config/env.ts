@@ -6,6 +6,7 @@ dotenv.config({ path: fileURLToPath(new URL('../../.env', import.meta.url)) });
 
 const result = z.object({
   DATABASE_URL: z.string().min(1),
+  CARETAKER_INVITE_CODE: z.string().min(8).max(128).optional(),
   PORT: z.coerce.number().int().min(1).max(65535).default(5000),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   FRONTEND_ORIGIN: z.url({ protocol: /^https?$/ }).refine(value => new URL(value).origin === value).optional(),

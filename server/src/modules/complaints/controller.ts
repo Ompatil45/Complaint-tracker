@@ -9,6 +9,10 @@ export const list: RequestHandler = async (_req, res) => {
   res.json(await complaints.list(res.locals.user, res.locals.validated.query));
 };
 
+export const community: RequestHandler = async (_req, res) => {
+  res.json(await complaints.community(res.locals.user, res.locals.validated.query));
+};
+
 export const detail: RequestHandler = async (_req, res) => {
   res.json(await complaints.detail(res.locals.user, res.locals.validated.params.id));
 };

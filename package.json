@@ -4,7 +4,14 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "concurrently --kill-others --names client,server \"npm run dev:client\" \"npm run dev:server\"",
+    "test": "npm run test --workspaces",
+    "dev:client": "npm run dev -w client",
+    "dev:server": "npm run dev -w server",
+    "build": "npm run build --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "lint": "npm run lint --workspaces",
+    "test:responsive": "npm run build -w client && playwright test"
   },
   "keywords": [],
   "author": "",
@@ -16,7 +23,9 @@
     "server"
   ],
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
+    "concurrently": "^10.1.0",
     "eslint": "^10.17.0",
     "typescript-eslint": "^8.76.0"
   }

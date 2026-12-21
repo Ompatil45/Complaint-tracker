@@ -3,8 +3,8 @@ import { prisma } from '../../lib/prisma.js';
 import { ApiError } from '../../lib/errors.js';
 import { currentTime, overdueCutoff } from '../../lib/clock.js';
 import type { AuthenticatedUser } from '../../middleware/authenticate.js';
-import { serializeComplaint } from './serializers.js';
-import type { CreateInput, ListInput, PriorityInput, StatusInput } from './schemas.js';
+import { isOverdue, serializeComplaint } from './serializers.js';
+import type { CommunityListInput, CreateInput, ListInput, PriorityInput, StatusInput } from './schemas.js';
 
 const history = {
   orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
@@ -51,11 +51,32 @@ export async function list(actor: AuthenticatedUser, input: ListInput) {
   }
 
   const [rows, total] = await Promise.all([
-    prisma.complaint.findMany({ where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], skip: (page - 1) * pageSize, take: pageSize }),
+    prisma.complaint.findMany({ where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], skip: (page - 1) * pageSize, take: pageSize, include: { resident: { select: { name: true } } } }),
     prisma.complaint.count({ where }),
   ]);
 
-  return { data: rows.map(row => serializeComplaint(row, now)), meta: { page, pageSize, total, serverNow: now } };
+  return { data: rows.map(({ resident, ...row }) => ({ ...serializeComplaint(row, now), residentFirstName: resident.name.trim().split(/\s+/)[0] })), meta: { page, pageSize, total, serverNow: now } };
+}
+
+export async function community(actor: AuthenticatedUser, input: CommunityListInput) {
+  const now = currentTime();
+  const { page, pageSize, status, overdue } = input;
+  const where: Prisma.ComplaintWhereInput = {
+    ...(status ? { status } : {}),
+    ...(overdue ? { AND: [{ status: { not: 'RESOLVED' } }, { createdAt: { lt: overdueCutoff(now) } }] } : {}),
+  };
+  const [rows, total] = await Promise.all([
+    prisma.complaint.findMany({
+      where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], skip: (page - 1) * pageSize, take: pageSize,
+      // Only the explicitly shared summary and public complaint metadata belong in this feed.
+      select: { id: true, residentId: true, category: true, priority: true, status: true, createdAt: true, communitySummary: true },
+    }),
+    prisma.complaint.count({ where }),
+  ]);
+  return {
+    data: rows.map(({ residentId, ...row }) => ({ ...row, isMine: residentId === actor.id, isOverdue: isOverdue(row, now) })),
+    meta: { page, pageSize, total, serverNow: now },
+  };
 }
 
 export async function detail(actor: AuthenticatedUser, id: string) {

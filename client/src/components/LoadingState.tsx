@@ -1,0 +1,1 @@
+export function LoadingState() { return <p className="card text-muted" role="status">Loading…</p>; }

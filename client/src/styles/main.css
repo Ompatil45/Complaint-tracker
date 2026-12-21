@@ -1,0 +1,72 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-page: #FAF8F3;
+  --color-surface: #FDFCF9;
+  --color-ink: #080808;
+  --color-muted: #625d54;
+  --color-line: #938b7e;
+  --font-sans: Barlow, system-ui, sans-serif;
+  --font-heading: Oswald, "Arial Narrow", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --radius-panel: 12px;
+  --radius-control: 8px;
+  --shadow-button: inset 0 1px 0 #ffffff40, 0 2px 4px #08080826;
+}
+@layer base {
+  body { @apply bg-page text-ink font-sans antialiased; }
+  h1 { @apply font-heading text-3xl font-semibold leading-tight min-w-0 break-words sm:text-4xl; }
+  h2 { @apply font-heading text-2xl font-semibold; }
+  a { @apply underline underline-offset-4; }
+  a, button { @apply min-h-11 min-w-11 inline-flex items-center; }
+  :focus-visible { @apply outline-2 outline-offset-4 outline-ink; }
+  label { @apply block min-w-0 text-sm font-medium; }
+  input, select, textarea { @apply mt-2 block w-full min-w-0 min-h-11 rounded-control border border-line bg-surface px-3 py-2 text-base font-normal text-ink; }
+  textarea { @apply resize-y; }
+  button { @apply cursor-pointer; }
+  button:disabled { @apply cursor-not-allowed opacity-50; }
+}
+@layer components {
+  .shell { @apply mx-auto w-full max-w-7xl px-4 sm:px-8; }
+  .auth-shell { @apply mx-auto flex min-h-screen w-full max-w-md flex-col justify-start px-4 pt-8 pb-10 sm:pt-14; }
+  .card { @apply min-w-0 rounded-panel border border-line bg-surface p-5 sm:p-7; }
+  .brand { @apply font-heading text-xl font-semibold no-underline; }
+  .page-heading { @apply flex flex-wrap items-center justify-between gap-4; }
+  .btn-primary, .btn-secondary { @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-control border border-ink px-4 py-2 text-sm font-semibold no-underline transition-colors; }
+  .btn-primary { @apply bg-ink bg-linear-to-b from-[#303030] to-ink text-white shadow-button; }
+  .btn-primary:hover:enabled, a.btn-primary:hover { @apply from-[#4a4a4a]; }
+  .btn-primary:active { @apply shadow-none from-ink; }
+  .btn-secondary { @apply bg-white text-ink; }
+  .btn-secondary:hover:enabled, a.btn-secondary:hover { @apply bg-stone-100; }
+  .btn-secondary:active { @apply bg-stone-200; }
+  nav a { @apply rounded-control px-3 py-2 text-sm font-medium no-underline; }
+  nav a:hover, nav a.active { @apply bg-stone-200; }
+  .badge { @apply inline-flex w-fit items-center rounded-control border border-current px-2 py-1 text-xs font-medium; }
+  .dashboard-intro { @apply flex flex-wrap items-center justify-between gap-5 rounded-panel border border-line bg-surface p-5 sm:p-8; }
+  .complaint-card {
+    @apply flex min-w-0 flex-col items-stretch gap-4 rounded-panel border-2 border-transparent p-4 text-ink no-underline transition-all sm:flex-row sm:items-center sm:gap-6 sm:p-5;
+    background: linear-gradient(var(--color-surface), var(--color-surface)) padding-box, linear-gradient(160deg, #484848, #080808 42%, #222222) border-box;
+    box-shadow: inset 0 1px 0 #ffffffad, 0 2px 3px #08080828;
+  }
+  .complaint-card:hover, .complaint-card:focus-visible { @apply -translate-y-0.5; background: linear-gradient(white, white) padding-box, linear-gradient(160deg, #5a5a5a, #080808 42%, #222222) border-box; box-shadow: inset 0 1px 0 #ffffffd9, 0 6px 14px #08080828; }
+  .stat-tile { @apply flex min-w-0 flex-col items-start justify-center gap-2 rounded-control border border-line bg-surface p-3 text-left hover:bg-stone-100; }
+  .stat-tile[aria-pressed="true"] { @apply border-ink bg-stone-100; }
+  @media (prefers-reduced-motion: reduce) {
+    .complaint-card, .complaint-card:hover, .complaint-card:focus-visible { transform: none; transition: none; }
+  }
+  .complaint-table { @apply w-full table-fixed text-left text-sm; }
+  .complaint-table th, .complaint-table td { @apply p-3 break-words; }
+  .complaint-table th { @apply text-muted font-medium; }
+  .complaint-table tr { @apply border-b border-line; }
+  .complaint-table tbody tr:last-child { @apply border-b-0; }
+  .complaint-table td:first-child { @apply space-y-1; }
+  @media (max-width: 767px) {
+    .complaint-table, .complaint-table tbody, .complaint-table tr { display: block; }
+    .complaint-table thead { @apply sr-only; }
+    .complaint-table tr { @apply p-3; }
+    .complaint-table td { @apply grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3 p-2; }
+    .complaint-table td::before { content: attr(data-label); @apply text-muted font-medium; }
+    .complaint-table td .badge { grid-column: 2; }
+  }
+}
