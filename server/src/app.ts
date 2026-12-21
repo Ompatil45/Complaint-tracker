@@ -1,8 +1,12 @@
-import express, { type ErrorRequestHandler } from 'express';
+import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { randomUUID } from 'node:crypto';
+import { errorHandler } from './middleware/errorHandler.js';
+import { ApiError } from './lib/errors.js';
+import { authRoutes } from './modules/auth/routes.js';
+import { complaintRoutes } from './modules/complaints/routes.js';
 
 export function createApp(frontendOrigin?: string) {
   const app = express();
@@ -28,41 +32,12 @@ export function createApp(frontendOrigin?: string) {
     res.json({ data: { status: 'ok' } });
   });
 
-  // Mount authentication and complaint routers here before the 404 handler.
+  app.use('/api/auth', authRoutes);
+  app.use('/api/complaints', complaintRoutes);
 
-  app.use((_req, res) => {
-    res.status(404).json({
-      error: {
-        code: 'NOT_FOUND',
-        message: 'Route not found.',
-        requestId: res.locals.requestId,
-      },
-    });
+  app.use((_req, _res, next) => {
+    next(new ApiError(404, 'NOT_FOUND', 'Route not found.'));
   });
-
-  const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
-    if (res.headersSent) return next(error);
-
-    let status = 500;
-    let code = 'INTERNAL_ERROR';
-    let message = 'Something went wrong.';
-
-    if (error?.type === 'entity.parse.failed') {
-      status = 400;
-      code = 'BAD_JSON';
-      message = 'Malformed JSON.';
-    } else if (error?.type === 'entity.too.large') {
-      status = 413;
-      code = 'BODY_TOO_LARGE';
-      message = 'Request body is too large.';
-    } else {
-      console.error('Request failed:', res.locals.requestId);
-    }
-
-    res.status(status).json({
-      error: { code, message, requestId: res.locals.requestId },
-    });
-  };
 
   app.use(errorHandler);
 
