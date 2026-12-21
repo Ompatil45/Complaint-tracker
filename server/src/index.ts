@@ -1,33 +1,12 @@
-import dotenv from 'dotenv';
-import { fileURLToPath } from 'node:url';
-import { PrismaClient } from '@prisma/client';
-import { z } from 'zod';
 import { createApp } from './app.js';
-
-dotenv.config({ path: fileURLToPath(new URL('../.env', import.meta.url)) });
-
-const result = z.object({
-  DATABASE_URL: z.string().min(1),
-  PORT: z.coerce.number().int().min(1).max(65535).default(5000),
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  FRONTEND_ORIGIN: z.url({ protocol: /^https?$/ }).refine(value => new URL(value).origin === value).optional(),
-}).safeParse(process.env);
-
-if (!result.success) {
-  console.error('Invalid environment variables:', result.error.issues.map(issue => issue.path.join('.')).join(', '));
-  process.exit(1);
-}
-
-const env = result.data;
-const prisma = new PrismaClient();
-const frontendOrigin = env.FRONTEND_ORIGIN ?? (env.NODE_ENV === 'development' ? 'http://localhost:5173' : undefined);
+import { env } from './config/env.js';
+import { connectDatabase, prisma } from './lib/prisma.js';
 
 async function start() {
   try {
-    await prisma.$connect();
-    await prisma.$runCommandRaw({ ping: 1 });
+    await connectDatabase();
 
-    const app = createApp(frontendOrigin);
+    const app = createApp(env.FRONTEND_ORIGIN);
     const server = app.listen(env.PORT, () => {
       console.log(`Server listening on port ${env.PORT}`);
     });
